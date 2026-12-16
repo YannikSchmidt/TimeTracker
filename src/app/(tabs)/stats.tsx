@@ -7,6 +7,7 @@ import { Card, Chip, Empty, Expandable, Segmented } from '../../components/ui';
 import {
   articleProduction,
   reworkByReason,
+  reworkPersonMs,
   bucketTotals,
   NONE_COLOR,
   totalsByKey,
@@ -179,6 +180,10 @@ export default function StatsScreen() {
   const allVs = stats.vsMains.map((m) => m.total).filter((t): t is NonNullable<typeof t> => !!t);
   const vsTarget = allVs.reduce((s, t) => s + t.targetMs, 0);
   const vsActual = allVs.reduce((s, t) => s + t.comparableMs, 0);
+  // Nacharbeit im Zeitraum wird mit der Bilanz verrechnet: sie zählt zum Ist, ohne eigene Vorgabe
+  const reworkMs = reworkPersonMs(entries, range, now);
+  const hasBalance = vsTarget > 0 || reworkMs > 0;
+  const balance = balanceMs(vsActual + reworkMs, vsTarget);
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -207,10 +212,14 @@ export default function StatsScreen() {
         />
         <Kpi
           label="Arbeitsbilanz"
-          value={vsTarget ? formatBalance(balanceMs(vsActual, vsTarget)) : '–'}
-          color={!vsTarget ? undefined : vsActual > vsTarget ? p.danger : p.success}
-          hint={vsTarget ? `Soll ${formatDuration(vsTarget)} · Ist ${formatDuration(vsActual)}` : 'keine Vorgaben im Zeitraum'}
-          info="Soll − Ist bei deinen fertigen Aufträgen mit Vorgabezeit. Soll = Vorgabe (Rüsten + Stück × Zeit), Ist = Timer-Zeit × Personen. + grün = schneller, − rot = länger als vorgegeben. Laufende Aufträge, Aufträge ohne Vorgabe und Nacharbeit zählen hier nicht."
+          value={hasBalance ? formatBalance(balance) : '–'}
+          color={!hasBalance ? undefined : balance < 0 ? p.danger : p.success}
+          hint={
+            hasBalance
+              ? `Soll ${formatDuration(vsTarget)} · Ist ${formatDuration(vsActual)}${reworkMs > 0 ? ` · Nacharbeit ${formatDuration(reworkMs)}` : ''}`
+              : 'keine Vorgaben im Zeitraum'
+          }
+          info="Soll − Ist − Nacharbeit. Soll = Vorgabe deiner fertigen Aufträge (Rüsten + Stück × Zeit), Ist = deren Timer-Zeit × Personen. Nacharbeit im Zeitraum hat keine Vorgabe und wird abgezogen. + grün = schneller, − rot = länger als vorgegeben. Laufende Aufträge und Aufträge ohne Vorgabe zählen hier nicht."
         />
         <Kpi label="Nacharbeit" value={formatDuration(kpis.reworkMs)} color={kpis.reworkMs > 0 ? p.warning : undefined} />
         <Kpi label="Aufträge" value={String(kpis.jobCount)} hint={`${allVs.reduce((s, t) => s + t.jobs, 0)} abgeschlossen`} />

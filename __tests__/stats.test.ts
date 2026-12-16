@@ -7,6 +7,7 @@ import {
   hourProfile,
   periodLabel,
   periodRange,
+  reworkPersonMs,
   totalsByDimension,
   weekdayTotals,
 } from '../src/domain/stats';
@@ -168,5 +169,17 @@ describe('Profile & Streak', () => {
     expect(currentStreak(entries, at('2026-03-03T20:00'))).toBe(3);
     expect(currentStreak(entries, at('2026-03-04T08:00'))).toBe(3);
     expect(currentStreak(entries, at('2026-03-05T08:00'))).toBe(0);
+  });
+});
+
+describe('Nacharbeit in der Arbeitsbilanz', () => {
+  it('zählt nur Nacharbeit im Zeitraum, als Personenzeit', () => {
+    const range = { start: at('2026-12-14T00:00:00'), end: at('2026-12-21T00:00:00') };
+    const rework = { ...entry('2026-12-15T08:00:00', '2026-12-15T09:30:00'), kind: 'rework' as const, workers: 2 };
+    const before = { ...entry('2026-12-13T23:00:00', '2026-12-14T01:00:00'), kind: 'rework' as const };
+    const order = entry('2026-12-15T10:00:00', '2026-12-15T12:00:00');
+    // 1,5 h × 2 Personen + 1 h im Zeitraum (über Mitternacht angeschnitten); Auftrag zählt nicht
+    expect(reworkPersonMs([rework, before, order], range, at('2026-12-16T00:00:00'))).toBe(4 * H);
+    expect(reworkPersonMs([order], range, at('2026-12-16T00:00:00'))).toBe(0);
   });
 });
