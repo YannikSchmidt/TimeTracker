@@ -164,6 +164,8 @@ abgeschlossenen Auftrag je Schritt und in der Statistik (Arbeitsbilanz, jeder Au
 Untergruppe und Artikel). **Bilanz = Soll − Ist**: positiv (grün) = schneller als geplant, negativ (rot) = länger.
 Läuft ein Auftrag über das Wochen- bzw. Monatsende, zählt er in jedem Zeitraum anteilig nach der dort gearbeiteten Zeit
 (Ist und Vorgabe gleichermaßen, z.B. 40 % in KW 41 und 60 % in KW 42).
+Die **Arbeitsbilanz** oben in der Statistik verrechnet zusätzlich die **Nacharbeit** im Zeitraum: Sie hat keine Vorgabe
+und wird als Personenzeit abgezogen (Bilanz = Soll − Ist − Nacharbeit).
 
 ## Mehrere Personen an einem Auftrag
 
@@ -184,6 +186,13 @@ Läuft ein Auftrag über das Wochen- bzw. Monatsende, zählt er in jedem Zeitrau
   die mit mindestens 3 …). Wer erst später beitritt, wird dann gefragt (Zuordnung über den Namen). Dein eigener
   Auftrag zählt danach nur noch dich; zusammen zählt die Zeit je Person auf dem Auftrag, die Vorgabe wird anteilig
   verteilt.
+
+## Verlauf durchsuchen und filtern
+
+Oben im *Verlauf* sucht das Suchfeld in Auftragsnummer, Artikelnummer, Benennung, Notiz und Nacharbeitsgrund
+(Nacharbeit wird auch über die Nummer ihres Auftrags gefunden). Der Knopf daneben öffnet die Filter **Art** (Aufträge /
+Nacharbeit), **Status** (offen / fertig) und **Zeitraum** (heute / Woche / Monat – zählt, wenn im Zeitraum am Auftrag
+gearbeitet wurde). Die Zahl am Knopf zeigt, wie viele Filter aktiv sind; „Filter zurücksetzen“ zeigt wieder alles.
 
 ## Automatischer Stopp und Planer
 

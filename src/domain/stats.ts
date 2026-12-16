@@ -97,6 +97,13 @@ export function clipEntries(entries: Segment[], range: Range, now: Millis): Clip
   return out;
 }
 
+/** Nacharbeit im Zeitraum als Personenzeit (Timer-Zeit × Personen) – wird in der Arbeitsbilanz zum Ist gerechnet. */
+export function reworkPersonMs(entries: Segment[], range: Range, now: Millis): Millis {
+  return clipEntries(entries, range, now)
+    .filter((c) => c.entry.kind === 'rework')
+    .reduce((sum, c) => sum + (c.end - c.start) * (c.entry.workers ?? 1), 0);
+}
+
 export function totalMs(entries: Segment[], range: Range, now: Millis): Millis {
   return clipEntries(entries, range, now).reduce((sum, c) => sum + (c.end - c.start), 0);
 }

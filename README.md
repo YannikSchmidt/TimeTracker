@@ -37,7 +37,8 @@ Gebaut mit [Expo](https://expo.dev) / React Native und TypeScript; dieselbe Code
 - **Vorgabe gegen Ist**: Pro Artikel und Arbeitsschritt Rüstzeit (einmal pro Auftrag) und Einzelzeit (pro Stück) in
   Minuten. Die Kachel zeigt die Vorgabe, der Auftrag Ist/Soll/Bilanz je Schritt, die Statistik die Arbeitsbilanz,
   jeden Auftrag einzeln (Ist- und Soll-Balken, Anteil bei Zusammenarbeit) und den Vergleich je Untergruppe und Artikel
-  (Gesamtgeräte und Fronten getrennt). **Bilanz = Soll − Ist**: + schneller, − länger als geplant. Arbeits-/Fehlzeiten werden nicht ausgewertet (Stempeluhr).
+  (Gesamtgeräte und Fronten getrennt). **Bilanz = Soll − Ist**: + schneller, − länger als geplant. Die Arbeitsbilanz in der
+  Statistik zieht zusätzlich die Nacharbeit im Zeitraum ab. Arbeits-/Fehlzeiten werden nicht ausgewertet (Stempeluhr).
 - **Mehrere Personen**: Personenzähler im Timer (Zeit zählt mal Personen, änderbar während der Timer läuft).
   Starten mehrere Personen eigene Timer auf denselben Auftrag, wird die Vorgabe im Verhältnis der geleisteten Zeit
   aufgeteilt (z.B. 15 h Vorgabe, 8 h + 2 h gearbeitet → 12 h + 3 h gutgeschrieben). Nach „Fertig“ mit mehr als einer
@@ -79,6 +80,9 @@ Gebaut mit [Expo](https://expo.dev) / React Native und TypeScript; dieselbe Code
   nach der schon gearbeiteten Zeit noch frei ist und wie viele Stück je Artikel noch reinpassen. Jede Zeile ist ein
   Auftrag mit eigener Rüstzeit – derselbe Artikel kann mehrmals eingetragen werden. Die Liste bleibt gespeichert, bis
   sie geleert wird.
+- **Verlauf mit Suche und Filter**: Suche nach Auftrags-/Artikelnummer, Benennung, Notiz oder Nacharbeitsgrund; Filter
+  nach Art (Aufträge / Nacharbeit), Status (offen / fertig) und Zeitraum (heute / Woche / Monat). Die Tagessummen
+  zählen dann nur die angezeigten Aufträge.
 - **Einstellungen**: Standard-Stückzahl, Arbeitszeit (Wochenstunden, Arbeitstage – pro Person),
   Nummernmuster, Merkmale, Team-Sync, CSV-Export pro Auftrag, JSON-Backup.
 
