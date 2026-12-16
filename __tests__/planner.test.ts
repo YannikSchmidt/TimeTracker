@@ -1,4 +1,4 @@
-import { pauseAtError, runningSince } from '../src/domain/jobs';
+import { AUTO_STOP_MS, autoStopAt, pauseAtError, runningSince } from '../src/domain/jobs';
 import { formatDecimal, normalizePlan, orderNumbers, planItemMs, planSummary, planTarget } from '../src/domain/planner';
 import type { Article } from '../src/domain/types';
 import { createMemoryStore } from '../src/repositories/memory';
@@ -12,7 +12,7 @@ function store() {
   return { ...s, tick: (ms: number) => (clock += ms), now: () => clock };
 }
 
-describe('Erinnerung bei langer Laufzeit (#27)', () => {
+describe('Automatischer Stopp nach 4 h ohne Pause', () => {
   it('runningSince zählt über Schrittwechsel hinweg, aber nicht über Pausen', async () => {
     const s = store();
     const j = await s.repos.jobs.start({ orderNo: '1', currentStep: 'A' });
@@ -60,10 +60,31 @@ describe('Erinnerung bei langer Laufzeit (#27)', () => {
     await expect(s.repos.jobs.pauseAt(j.id, start + MIN)).rejects.toThrow('läuft nicht');
   });
 
-  it('Einstellung longRunMinutes wird gespeichert', async () => {
+  it('Planer-Liste wird in den Einstellungen gespeichert', async () => {
     const s = store();
-    await s.repos.settings.set({ longRunMinutes: 120, planner: [{ articleId: 'a', quantity: 5 }] });
-    expect(await s.repos.settings.get()).toMatchObject({ longRunMinutes: 120, planner: [{ articleId: 'a', quantity: 5 }] });
+    await s.repos.settings.set({ planner: [{ articleId: 'a', quantity: 5 }] });
+    expect(await s.repos.settings.get()).toMatchObject({ planner: [{ articleId: 'a', quantity: 5 }] });
+  });
+
+  it('autoStopAt: erst nach 4 h am Stück, über Schrittwechsel hinweg; nach einer Pause zählt neu', async () => {
+    const s = store();
+    const j = await s.repos.jobs.start({ orderNo: '4', currentStep: 'A' });
+    const start = s.now();
+    s.tick(2 * HOUR);
+    await s.repos.jobs.nextStep(j.id, 'B');
+    s.tick(2 * HOUR - MIN);
+    expect(autoStopAt(await s.repos.entries.listAll(), s.now())).toBeNull();
+    s.tick(31 * MIN);
+    const at = autoStopAt(await s.repos.entries.listAll(), s.now());
+    expect(at).toBe(start + AUTO_STOP_MS);
+    await s.repos.jobs.pauseAt(j.id, at!);
+    const live = (await s.repos.entries.listAll()).filter((e) => !e.deletedAt);
+    expect(live.reduce((t, e) => t + (e.endAt! - e.startAt), 0)).toBe(4 * HOUR);
+    expect((await s.repos.jobs.get(j.id))?.status).toBe('paused');
+    // nach dem Fortsetzen beginnt ein neuer Lauf
+    await s.repos.jobs.resume(j.id);
+    s.tick(3 * HOUR);
+    expect(autoStopAt(await s.repos.entries.listAll(), s.now())).toBeNull();
   });
 });
 

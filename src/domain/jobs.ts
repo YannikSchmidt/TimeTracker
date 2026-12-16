@@ -137,3 +137,14 @@ export function pauseAtError(entries: Entry[], at: Millis, now: Millis): string 
   if (at >= now) return 'Die Uhrzeit liegt in der Zukunft.';
   return null;
 }
+
+/** Nach so langer Laufzeit ohne Pause stoppt der Timer automatisch (vergessener Timer soll die Statistik nicht verfälschen). */
+export const AUTO_STOP_MS = 4 * 60 * 60 * 1000;
+
+/** Zeitpunkt, an dem der laufende Timer automatisch gestoppt wird – nur wenn er schon erreicht ist, sonst null. */
+export function autoStopAt(entries: Entry[], now: Millis = Date.now()): Millis | null {
+  const since = runningSince(entries, now);
+  if (since === null) return null;
+  const at = since + AUTO_STOP_MS;
+  return at < now ? at : null;
+}
