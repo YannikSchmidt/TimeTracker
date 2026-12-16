@@ -45,7 +45,7 @@ import { useDimensions } from '../../hooks/useDimensions';
 import { useGroups } from '../../hooks/useGroups';
 import { useNow } from '../../hooks/useNow';
 import { useWork } from '../../hooks/useWork';
-import { spacing, usePalette, VALUE_COLORS } from '../../theme';
+import { radius, spacing, usePalette, VALUE_COLORS } from '../../theme';
 
 const PERIODS: { value: PeriodKind; label: string }[] = [
   { value: 'week', label: 'Woche' },
@@ -203,12 +203,14 @@ export default function StatsScreen() {
           label="Zeit an Aufträgen"
           value={formatDuration(kpis.totalMs)}
           hint={kpis.reworkMs > 0 ? `davon Nacharbeit ${formatDuration(kpis.reworkMs)}` : undefined}
+          info="So lange lief dein Timer in diesem Zeitraum – alle eigenen Aufträge, auch laufende, noch nicht fertige, ohne Vorgabe und Nacharbeit. Reine Uhrzeit: 1 h mit 2 Personen zählt 1 h."
         />
         <Kpi
           label="Arbeitsbilanz"
           value={vsTarget ? formatBalance(balanceMs(vsActual, vsTarget)) : '–'}
           color={!vsTarget ? undefined : vsActual > vsTarget ? p.danger : p.success}
           hint={vsTarget ? `Soll ${formatDuration(vsTarget)} · Ist ${formatDuration(vsActual)}` : 'keine Vorgaben im Zeitraum'}
+          info="Soll − Ist bei deinen fertigen Aufträgen mit Vorgabezeit. Soll = Vorgabe (Rüsten + Stück × Zeit), Ist = Timer-Zeit × Personen. + grün = schneller, − rot = länger als vorgegeben. Laufende Aufträge, Aufträge ohne Vorgabe und Nacharbeit zählen hier nicht."
         />
         <Kpi label="Nacharbeit" value={formatDuration(kpis.reworkMs)} color={kpis.reworkMs > 0 ? p.warning : undefined} />
         <Kpi label="Aufträge" value={String(kpis.jobCount)} hint={`${allVs.reduce((s, t) => s + t.jobs, 0)} abgeschlossen`} />
@@ -502,13 +504,28 @@ function BarLine({ label, ms, max, color }: { label: string; ms: number; max: nu
   );
 }
 
-function Kpi({ label, value, hint, color }: { label: string; value: string; hint?: string; color?: string }) {
+function Kpi({ label, value, hint, color, info }: { label: string; value: string; hint?: string; color?: string; info?: string }) {
   const p = usePalette();
+  const [open, setOpen] = useState(false);
   return (
     <Card style={styles.kpi}>
-      <Text style={{ color: p.muted, fontSize: 13 }}>{label}</Text>
+      <View style={styles.kpiHead}>
+        <Text style={{ color: p.muted, fontSize: 13, flexShrink: 1 }}>{label}</Text>
+        {info && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Info: ${label}`}
+            accessibilityState={{ expanded: open }}
+            hitSlop={10}
+            onPress={() => setOpen((o) => !o)}
+          >
+            <Ionicons name={open ? 'information-circle' : 'information-circle-outline'} size={18} color={p.primary} />
+          </Pressable>
+        )}
+      </View>
       <Text style={[styles.kpiValue, { color: color ?? p.text }]}>{value}</Text>
       {hint && <Text style={{ color: p.muted, fontSize: 12 }}>{hint}</Text>}
+      {info && open && <Text style={[styles.kpiInfo, { color: p.text, backgroundColor: p.track }]}>{info}</Text>}
     </Card>
   );
 }
@@ -531,6 +548,8 @@ const styles = StyleSheet.create({
   kpiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   kpi: { flexBasis: '47%', flexGrow: 1, gap: 2, padding: spacing.md },
   praise: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderWidth: 1 },
+  kpiHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs },
+  kpiInfo: { fontSize: 12, lineHeight: 17, marginTop: spacing.xs, padding: spacing.sm, borderRadius: radius.sm },
   kpiValue: { fontSize: 22, fontWeight: '700', fontVariant: ['tabular-nums'] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.lg },
   tableRow: {
