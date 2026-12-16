@@ -185,14 +185,12 @@ Läuft ein Auftrag über das Wochen- bzw. Monatsende, zählt er in jedem Zeitrau
   Auftrag zählt danach nur noch dich; zusammen zählt die Zeit je Person auf dem Auftrag, die Vorgabe wird anteilig
   verteilt.
 
-## Erinnerung und Planer
+## Automatischer Stopp und Planer
 
-- **Erinnerung**: Läuft der Timer länger als eingestellt ohne Pause (*Einstellungen* → *Erinnerung*, Standard 2,5 h),
-  erscheint „Timer läuft seit … ohne Pause“: *Weiter* (nächste Nachfrage nach weiteren 2,5 h), *Stoppen* oder
-  „Aufgehört vor 15 / 30 / 60 min“ bzw. *Uhrzeit wählen* – dann endet die Zeit dort und alles danach wird gelöscht.
-  Mit *Benachrichtigungen erlauben* kommt sie auch als Systembenachrichtigung, solange die App im Hintergrund noch
-  läuft. Ohne Server kommt bei ganz geschlossener App keine Nachricht; die Frage erscheint beim nächsten Öffnen. Auf dem
-  iPhone gehen Benachrichtigungen nur in der zum Home-Bildschirm hinzugefügten App.
+- **Automatischer Stopp**: Läuft der Timer 4 Stunden am Stück ohne Pause, stoppt er automatisch – die Zeit endet genau
+  nach 4 h, alles danach zählt nicht. Schrittwechsel und Personenzähler zählen nicht als Pause. Ist die App geschlossen,
+  wird beim nächsten Öffnen rückwirkend gestoppt. Danach erscheint „Timer automatisch gestoppt (07:00–11:00 Uhr)“ mit
+  *OK* und *Fortsetzen*; wer doch länger gearbeitet hat, korrigiert den Abschnitt über „Abschnitt bearbeiten“.
 - **Planer** (eigener Tab): Artikel suchen, Stückzahl eintragen. Die Vorgabezeiten (Rüsten + pro Stück, über alle
   Schritte; Gesamtgeräte mit Display-Verheiratung und Gesamtmontage) ergeben die Gesamtzeit in Stunden und
   Arbeitstagen. Grundlage ist die eigene Wochenarbeitszeit unter *Einstellungen* → *Arbeitszeit* (z.B. 30 h an 5 Tagen

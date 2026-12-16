@@ -6,17 +6,16 @@ import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, V
 import { CodePatternsCard } from '../../components/CodePatternsCard';
 import { DeletionRequestsCard } from '../../components/DeletionRequestsCard';
 import { SyncBadge } from '../../components/SyncBadge';
-import { Button, Card, Chip, SectionTitle, Segmented } from '../../components/ui';
+import { Button, Card, Chip, SectionTitle } from '../../components/ui';
 import { useData, useQuery } from '../../data/DataProvider';
 import { DEFAULT_CODE_PATTERNS } from '../../domain/codes';
 import { jobsToCsv } from '../../domain/export';
 import { articleForSection, compareJob } from '../../domain/targets';
-import { DEFAULT_LONG_RUN_MINUTES, type Dimension } from '../../domain/types';
+import type { Dimension } from '../../domain/types';
 import { useDimensions, type DimensionsData } from '../../hooks/useDimensions';
 import { useGroups } from '../../hooks/useGroups';
 import { useWork } from '../../hooks/useWork';
 import { pickTextFile, shareTextFile } from '../../lib/files';
-import { notifyPermission, requestNotifyPermission, type NotifyPermission } from '../../lib/notify';
 import { useAppUpdate } from '../../lib/updates';
 import { APP_VERSION, shortVersion } from '../../lib/version';
 import type { BackupData } from '../../repositories/types';
@@ -63,8 +62,6 @@ export default function SettingsScreen() {
     const days = settings.workDays.includes(day) ? settings.workDays.filter((d) => d !== day) : [...settings.workDays, day].sort();
     if (days.length) void mutate((r) => r.settings.set({ workDays: days }));
   };
-  const [permission, setPermission] = useState<NotifyPermission>(() => notifyPermission());
-  const longRun = String(settings?.longRunMinutes ?? DEFAULT_LONG_RUN_MINUTES);
 
   const saveQty = () => {
     const value = Number.parseInt(qty, 10);
@@ -159,43 +156,16 @@ export default function SettingsScreen() {
         </Text>
       </Card>
 
-      <SectionTitle>Erinnerung</SectionTitle>
+      <SectionTitle>Automatischer Stopp</SectionTitle>
       <Card style={{ gap: spacing.sm }}>
-        <Text style={[styles.label, { color: p.text }]}>Nachfragen, wenn der Timer so lange ohne Pause läuft</Text>
-        <Segmented
-          options={[
-            { value: '0', label: 'Aus' },
-            { value: '90', label: '1,5 h' },
-            { value: '120', label: '2 h' },
-            { value: '150', label: '2,5 h' },
-            { value: '180', label: '3 h' },
-          ]}
-          value={['0', '90', '120', '150', '180'].includes(longRun) ? longRun : '150'}
-          onChange={(v) => void mutate((r) => r.settings.set({ longRunMinutes: Number(v) }))}
-        />
-        <Text style={{ color: p.muted, fontSize: 12 }}>
-          Dann kannst du weitermachen, stoppen oder angeben, dass du schon vor 15/30/60 Minuten bzw. um eine bestimmte Uhrzeit
-          aufgehört hast.
+        <Text style={{ color: p.text }}>
+          Läuft der Timer 4 Stunden am Stück ohne Pause, stoppt er automatisch – die Zeit danach wird nicht gezählt. So
+          verfälscht ein vergessener Timer nicht die Statistik.
         </Text>
-        {permission === 'default' && (
-          <Button
-            title="Benachrichtigungen erlauben"
-            icon="notifications-outline"
-            variant="secondary"
-            onPress={() => void requestNotifyPermission().then(setPermission)}
-          />
-        )}
-        {permission !== 'unsupported' && (
-          <Text style={{ color: p.muted, fontSize: 12 }}>
-            {permission === 'granted'
-              ? 'Benachrichtigungen sind erlaubt: Die Nachfrage kommt auch, wenn die App im Hintergrund läuft.'
-              : permission === 'denied'
-                ? 'Benachrichtigungen sind im Browser blockiert – die Nachfrage erscheint beim Öffnen der App.'
-                : 'Ohne Erlaubnis erscheint die Nachfrage, sobald du die App öffnest.'}{' '}
-            Bei ganz geschlossener App kommt keine Nachricht. Auf dem iPhone gehen Benachrichtigungen nur in der zum
-            Home-Bildschirm hinzugefügten App.
-          </Text>
-        )}
+        <Text style={{ color: p.muted, fontSize: 12 }}>
+          Schrittwechsel zählen nicht als Pause. Ist die App geschlossen, wird beim nächsten Öffnen rückwirkend gestoppt.
+          Hast du doch länger gearbeitet, kannst du den Abschnitt im Verlauf korrigieren.
+        </Text>
       </Card>
 
       <SectionTitle>Nummern erkennen</SectionTitle>

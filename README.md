@@ -72,15 +72,14 @@ Gebaut mit [Expo](https://expo.dev) / React Native und TypeScript; dieselbe Code
 - **Statistik über Zeitraumgrenzen**: Läuft ein Auftrag über das Wochen- bzw. Monatsende, zählt er anteilig nach der
   Zeit im Zeitraum (Ist und Vorgabe gleichermaßen).
 - **Lager-Artikel** mit der Endung „LA“ (z.B. 07123456LA) werden wie normale Gesamtgeräte bzw. Fronten erkannt.
-- **Erinnerung bei langer Laufzeit**: Läuft der Timer 2,5 h (einstellbar, auch aus) ohne Pause, fragt die App „Weiter“
-  oder „Stoppen“ – oder „vergessen auszumachen?“: aufgehört vor 15/30/60 min bzw. um eine gewählte Uhrzeit (die Zeit
-  danach wird gelöscht). Im Hintergrund zusätzlich als Benachrichtigung, wenn erlaubt (ohne Server: nicht bei ganz
-  geschlossener App).
+- **Automatischer Stopp**: Läuft der Timer 4 h am Stück ohne Pause (Schrittwechsel zählen nicht als Pause), stoppt er
+  automatisch genau dort – die Zeit danach zählt nicht. So verfälscht ein vergessener Timer nicht die Statistik. War die
+  App geschlossen, wird beim nächsten Öffnen rückwirkend gestoppt; ein Hinweis bietet „Fortsetzen“ an.
 - **Planer**: Artikel mit Stückzahl eintragen → Vorgabezeit gesamt in Stunden, Arbeitstagen und Wochen, was diese Woche
   nach der schon gearbeiteten Zeit noch frei ist und wie viele Stück je Artikel noch reinpassen. Jede Zeile ist ein
   Auftrag mit eigener Rüstzeit – derselbe Artikel kann mehrmals eingetragen werden. Die Liste bleibt gespeichert, bis
   sie geleert wird.
-- **Einstellungen**: Standard-Stückzahl, Arbeitszeit (Wochenstunden, Arbeitstage – pro Person), Erinnerung,
+- **Einstellungen**: Standard-Stückzahl, Arbeitszeit (Wochenstunden, Arbeitstage – pro Person),
   Nummernmuster, Merkmale, Team-Sync, CSV-Export pro Auftrag, JSON-Backup.
 
 ## Entwickeln und testen
