@@ -12,6 +12,8 @@ const light = {
   success: '#16A34A',
   warning: '#EA580C',
   track: '#E5E7EB',
+  /** Hilfsarbeit */
+  support: '#7C3AED',
 };
 
 export type Palette = typeof light;
@@ -28,6 +30,7 @@ const dark: Palette = {
   success: '#22C55E',
   warning: '#F97316',
   track: '#2A2E36',
+  support: '#A78BFA',
 };
 
 export function usePalette(): Palette {

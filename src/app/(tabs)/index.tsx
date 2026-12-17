@@ -70,6 +70,18 @@ export default function TimerScreen() {
           <Text style={{ color: p.onPrimary, opacity: 0.85 }}>Scannen und los</Text>
         </View>
       </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Hilfsarbeit starten"
+        onPress={() => void actions.startSupport()}
+        style={({ pressed }) => [styles.supportButton, { borderColor: p.support, opacity: pressed ? 0.7 : 1 }]}
+      >
+        <Ionicons name="hand-left-outline" size={22} color={p.support} />
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: p.support, fontWeight: '700', fontSize: 16 }}>Hilfsarbeit starten</Text>
+          <Text style={{ color: p.muted, fontSize: 12 }}>Unterstützung ohne eigenen Auftrag – zählt weder als Auftrag noch als Nacharbeit</Text>
+        </View>
+      </Pressable>
 
       <UpdateBanner />
       <SyncSetupHint />
@@ -159,6 +171,16 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
   },
   newTitle: { fontSize: 22, fontWeight: '800' },
+  supportButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    marginTop: -spacing.sm,
+  },
   feedbackLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: spacing.sm },
   reworkButton: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
 });

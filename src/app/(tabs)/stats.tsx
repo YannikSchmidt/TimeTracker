@@ -207,8 +207,16 @@ export default function StatsScreen() {
         <Kpi
           label="Zeit an Aufträgen"
           value={formatDuration(kpis.totalMs)}
-          hint={kpis.reworkMs > 0 ? `davon Nacharbeit ${formatDuration(kpis.reworkMs)}` : undefined}
-          info="So lange lief dein Timer in diesem Zeitraum – alle eigenen Aufträge, auch laufende, noch nicht fertige, ohne Vorgabe und Nacharbeit. Reine Uhrzeit: 1 h mit 2 Personen zählt 1 h."
+          hint={
+            [
+              kpis.reworkMs > 0 ? `Nacharbeit ${formatDuration(kpis.reworkMs)}` : '',
+              kpis.supportMs > 0 ? `Hilfsarbeit ${formatDuration(kpis.supportMs)}` : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')
+              .replace(/^(.)/, 'davon $1') || undefined
+          }
+          info="So lange lief dein Timer in diesem Zeitraum – alle eigenen Aufträge, auch laufende, noch nicht fertige und ohne Vorgabe, dazu Nacharbeit und Hilfsarbeit. Reine Uhrzeit: 1 h mit 2 Personen zählt 1 h."
         />
         <Kpi
           label="Arbeitsbilanz"
@@ -219,7 +227,7 @@ export default function StatsScreen() {
               ? `Soll ${formatDuration(vsTarget)} · Ist ${formatDuration(vsActual)}${reworkMs > 0 ? ` · Nacharbeit ${formatDuration(reworkMs)}` : ''}`
               : 'keine Vorgaben im Zeitraum'
           }
-          info="Soll − Ist − Nacharbeit. Soll = Vorgabe deiner fertigen Aufträge (Rüsten + Stück × Zeit), Ist = deren Timer-Zeit × Personen. Nacharbeit im Zeitraum hat keine Vorgabe und wird abgezogen. + grün = schneller, − rot = länger als vorgegeben. Laufende Aufträge und Aufträge ohne Vorgabe zählen hier nicht."
+          info="Soll − Ist − Nacharbeit. Soll = Vorgabe deiner fertigen Aufträge (Rüsten + Stück × Zeit), Ist = deren Timer-Zeit × Personen. Nacharbeit im Zeitraum hat keine Vorgabe und wird abgezogen. + grün = schneller, − rot = länger als vorgegeben. Laufende Aufträge, Aufträge ohne Vorgabe und Hilfsarbeit zählen hier nicht."
         />
         <Kpi label="Nacharbeit" value={formatDuration(kpis.reworkMs)} color={kpis.reworkMs > 0 ? p.warning : undefined} />
         <Kpi label="Aufträge" value={String(kpis.jobCount)} hint={`${allVs.reduce((s, t) => s + t.jobs, 0)} abgeschlossen`} />

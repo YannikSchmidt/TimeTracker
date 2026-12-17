@@ -68,7 +68,7 @@ export function jobsToCsv(
           .join(', '),
       );
       return [
-        j.kind === 'rework' ? 'Nacharbeit' : 'Auftrag',
+        j.kind === 'rework' ? 'Nacharbeit' : j.kind === 'support' ? 'Hilfsarbeit' : 'Auftrag',
         format(t.firstStart, 'dd.MM.yyyy'),
         format(t.firstStart, 'HH:mm'),
         end === null

@@ -46,7 +46,7 @@ export function JobRow({
       onPress={() => router.push(`/job/${job.id}`)}
       style={({ pressed }) => [styles.row, { backgroundColor: p.card, opacity: pressed ? 0.7 : 1 }]}
     >
-      <View style={[styles.bar, { backgroundColor: rework ? p.warning : open ? p.success : p.primary }]} />
+      <View style={[styles.bar, { backgroundColor: rework ? p.warning : job.kind === 'support' ? p.support : open ? p.success : p.primary }]} />
       <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
         <Text style={{ color: p.text, fontWeight: '600' }} numberOfLines={1}>
           {jobName(job, article)}

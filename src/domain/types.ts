@@ -9,7 +9,8 @@ export interface SyncMeta {
   deletedAt: Millis | null;
 }
 
-export type JobKind = 'order' | 'rework';
+/** Auftrag, Nacharbeit zu einem Auftrag oder Hilfsarbeit (Unterstützung ohne eigenen Auftrag, z.B. Kollegen helfen) */
+export type JobKind = 'order' | 'rework' | 'support';
 /** Teil eines Gesamtgeräte-Auftrags: Display-Verheiratung oder Gesamtmontage – jeweils ein eigenständiger Auftrag */
 export type Section = 'display' | 'assembly';
 export type JobStatus = 'running' | 'paused' | 'done';

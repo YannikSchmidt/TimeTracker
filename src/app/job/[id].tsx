@@ -7,7 +7,7 @@ import { ArticleField, OrderField, QuantityField, parseQuantity, type ArticleFie
 import { DimensionPicker } from '../../components/ValuePicker';
 import { DeleteAction } from '../../components/DeleteAction';
 import { HandoverCard } from '../../components/Handover';
-import { Button, Card, Chip, SectionTitle } from '../../components/ui';
+import { Button, Card, Chip, SectionTitle, Segmented } from '../../components/ui';
 import { useData } from '../../data/DataProvider';
 import { SECTION_LABEL, timeByStep } from '../../domain/flows';
 import { balanceMs, balancePct, compareShare, formatBalance, formatPct, orderArticle, sameOrder, WHOLE_ORDER } from '../../domain/targets';
@@ -55,6 +55,8 @@ export default function JobScreen() {
   const [endAt, setEndAt] = useState(() => Date.now());
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  /** Beim Nachtragen: Auftrag oder Hilfsarbeit */
+  const [newKind, setNewKind] = useState<'order' | 'support'>('order');
 
   if (job && !loaded) {
     setOrderNo(job.orderNo ?? '');
@@ -68,10 +70,13 @@ export default function JobScreen() {
   if (!loaded) return null;
   if (!isNew && !job) return null;
 
+  const kind = isNew ? newKind : job!.kind;
+  const isSupport = kind === 'support';
+  // Hilfsarbeit hat keinen Auftrag, Artikel und keine Stückzahl
   const fields = {
-    orderNo,
-    articleId,
-    quantity: parseQuantity(quantity),
+    orderNo: isSupport ? '' : orderNo,
+    articleId: isSupport ? null : articleId,
+    quantity: isSupport ? null : parseQuantity(quantity),
     note: note.trim(),
     valueIds,
     reworkReason: job?.kind === 'rework' ? reason : null,
@@ -82,7 +87,7 @@ export default function JobScreen() {
     if (!((await articleRef.current?.commit()) ?? true)) return;
     try {
       if (isNew) {
-        await mutate((r) => r.jobs.createManual(fields, startAt, endAt));
+        await mutate((r) => r.jobs.createManual({ ...fields, kind: newKind }, startAt, endAt));
         router.back();
       } else {
         await mutate((r) => r.jobs.update(id, fields));
@@ -134,11 +139,12 @@ export default function JobScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: isNew ? 'Auftrag nachtragen' : job ? jobName(job, articleOf(job)) : 'Auftrag' }} />
+      <Stack.Screen options={{ title: isNew ? 'Zeit nachtragen' : job ? jobName(job, articleOf(job)) : 'Auftrag' }} />
 
       {job && times && (
         <Card style={[styles.summary, done === '1' && { borderColor: p.success, borderWidth: 2 }]}>
           {done === '1' && <Text style={[styles.doneBadge, { color: p.success }]}>✓ Auftrag abgeschlossen</Text>}
+          {job.kind === 'support' && <Text style={{ color: p.support, fontWeight: '700' }}>Hilfsarbeit – zählt nicht als Auftrag</Text>}
           <Text style={{ color: p.muted }}>Arbeitszeit</Text>
           <Text style={[styles.bigTime, { color: p.text }]}>{formatClock(times.workMs)}</Text>
           <View style={styles.statRow}>
@@ -153,7 +159,7 @@ export default function JobScreen() {
             ) : (
               <Stat label="Pausen" value={formatDuration(times.pausedMs)} />
             )}
-            {!isRework && (
+            {job.kind === 'order' && (
               <Stat
                 label="Nacharbeit"
                 value={reworkMs > 0 ? formatDuration(reworkMs) : '–'}
@@ -285,7 +291,7 @@ export default function JobScreen() {
           <InfoRow label="Auftrag" value={job.orderNo ?? '–'} />
           <InfoRow label="Artikel" value={articleOf(job) ? articleLabel(articleOf(job)!) : '–'} />
           {articleOf(job)?.device ? <InfoRow label="Endgerät" value={articleOf(job)!.device} /> : null}
-          {!isRework && <InfoRow label="Stückzahl" value={job.quantity == null ? '–' : String(job.quantity)} />}
+          {job.kind === 'order' && <InfoRow label="Stückzahl" value={job.quantity == null ? '–' : String(job.quantity)} />}
           {isRework && <InfoRow label="Grund" value={job.reworkReason ?? '–'} />}
           {job.note ? <InfoRow label="Notiz" value={job.note} /> : null}
         </Card>
@@ -295,20 +301,34 @@ export default function JobScreen() {
         <>
           <Card style={{ gap: spacing.lg }}>
             {isNew && (
+              <Segmented
+                options={[
+                  { value: 'order', label: 'Auftrag' },
+                  { value: 'support', label: 'Hilfsarbeit' },
+                ]}
+                value={newKind}
+                onChange={setNewKind}
+              />
+            )}
+            {isNew && (
               <View>
                 <DateTimeField label="Start" value={startAt} onChange={setStartAt} />
                 <DateTimeField label="Ende" value={endAt} onChange={setEndAt} />
               </View>
             )}
-            <View>
-              <SectionTitle>Auftrag</SectionTitle>
-              <OrderField value={orderNo} onChange={setOrderNo} />
-            </View>
-            <View>
-              <SectionTitle>Artikel</SectionTitle>
-              <ArticleField ref={articleRef} articles={articles} value={articleId} onChange={setArticleId} />
-            </View>
-            {!isRework && (
+            {!isSupport && (
+              <View>
+                <SectionTitle>Auftrag</SectionTitle>
+                <OrderField value={orderNo} onChange={setOrderNo} />
+              </View>
+            )}
+            {!isSupport && (
+              <View>
+                <SectionTitle>Artikel</SectionTitle>
+                <ArticleField ref={articleRef} articles={articles} value={articleId} onChange={setArticleId} />
+              </View>
+            )}
+            {!isRework && !isSupport && (
               <View>
                 <SectionTitle>Stückzahl</SectionTitle>
                 <QuantityField value={quantity} onChange={setQuantity} />
@@ -334,11 +354,11 @@ export default function JobScreen() {
             )}
             <DimensionPicker dims={dims} selected={valueIds} onChange={setValueIds} />
             <View>
-              <SectionTitle>Notiz</SectionTitle>
+              <SectionTitle>{isSupport ? 'Wobei geholfen?' : 'Notiz'}</SectionTitle>
               <TextInput
                 value={note}
                 onChangeText={setNote}
-                placeholder="Optional"
+                placeholder={isSupport ? 'z.B. Kollegen bei Montage unterstützt (optional)' : 'Optional'}
                 placeholderTextColor={p.muted}
                 multiline
                 accessibilityLabel="Notiz"
@@ -388,7 +408,7 @@ export default function JobScreen() {
           owner={work.ownerOf(job)}
           ownerName={work.nameOf(work.ownerOf(job))}
           label={jobName(job, articleOf(job))}
-          title={isRework ? 'Nacharbeit löschen' : 'Auftrag löschen'}
+          title={isRework ? 'Nacharbeit löschen' : job.kind === 'support' ? 'Hilfsarbeit löschen' : 'Auftrag löschen'}
           hint="Löscht auch alle Abschnitte und Nacharbeiten dieses Auftrags."
           doDelete={(r) => r.jobs.remove(job.id)}
           onDone={() => router.back()}

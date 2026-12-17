@@ -75,6 +75,7 @@ export function reworkOf(jobId: string, jobs: Job[], entries: Entry[], now: Mill
 /** Kurztitel eines Auftrags ohne Artikel (z.B. für Texte, in denen der Artikel schon steht). */
 export function jobTitle(job: Pick<Job, 'orderNo' | 'kind'>): string {
   if (job.kind === 'rework') return job.orderNo ? `Nacharbeit · Auftrag ${job.orderNo}` : 'Nacharbeit';
+  if (job.kind === 'support') return 'Hilfsarbeit';
   return job.orderNo ? `Auftrag ${job.orderNo}` : 'Ohne Auftragsnummer';
 }
 
@@ -83,9 +84,11 @@ export function jobTitle(job: Pick<Job, 'orderNo' | 'kind'>): string {
  * Ohne Benennung wird die Artikelnummer genommen; Nacharbeit bekommt „Nacharbeit · “ davor.
  */
 export function jobName(
-  job: Pick<Job, 'orderNo' | 'kind'> & { section?: Job['section'] },
+  job: Pick<Job, 'orderNo' | 'kind'> & { section?: Job['section']; note?: string },
   article?: Pick<Article, 'number' | 'name'> | null,
 ): string {
+  // Hilfsarbeit: „Hilfsarbeit · Montage Linie 2 unterstützt“ (erste Zeile der Notiz)
+  if (job.kind === 'support') return ['Hilfsarbeit', job.note?.split('\n')[0].trim().slice(0, 40)].filter(Boolean).join(' · ');
   const articlePart = article ? article.name.trim() || article.number : '';
   const sectionPart = job.kind === 'order' && job.section ? SECTION_SHORT[job.section] : '';
   const parts = [job.orderNo, articlePart, sectionPart].filter((s): s is string => !!s);

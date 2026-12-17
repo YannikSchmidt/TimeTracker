@@ -117,6 +117,7 @@ export default function HistoryScreen() {
                 { value: 'all', label: 'Alle' },
                 { value: 'order', label: 'Aufträge' },
                 { value: 'rework', label: 'Nacharbeit' },
+                { value: 'support', label: 'Hilfsarbeit' },
               ]}
               value={filter.kind}
               onChange={(kind) => set({ kind })}
@@ -192,7 +193,7 @@ export default function HistoryScreen() {
       />
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Auftrag nachtragen"
+        accessibilityLabel="Zeit nachtragen"
         onPress={() => router.push('/job/new')}
         style={({ pressed }) => [styles.fab, { backgroundColor: p.primary, opacity: pressed ? 0.85 : 1 }]}
       >
