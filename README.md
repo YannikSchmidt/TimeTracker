@@ -80,8 +80,11 @@ Gebaut mit [Expo](https://expo.dev) / React Native und TypeScript; dieselbe Code
   nach der schon gearbeiteten Zeit noch frei ist und wie viele Stück je Artikel noch reinpassen. Jede Zeile ist ein
   Auftrag mit eigener Rüstzeit – derselbe Artikel kann mehrmals eingetragen werden. Die Liste bleibt gespeichert, bis
   sie geleert wird.
+- **Hilfsarbeit**: eigener Timer („Hilfsarbeit starten“ im Timer-Tab) für Unterstützung ohne eigenen Auftrag – zählt
+  weder als Auftrag noch als Nacharbeit, hat keine Vorgabe und geht nicht in die Arbeitsbilanz ein. Optional mit
+  „Wobei geholfen?“; nachtragbar, im Verlauf filterbar, in der Statistik als „davon Hilfsarbeit“.
 - **Verlauf mit Suche und Filter**: Suche nach Auftrags-/Artikelnummer, Benennung, Notiz oder Nacharbeitsgrund; Filter
-  nach Art (Aufträge / Nacharbeit), Status (offen / fertig) und Zeitraum (heute / Woche / Monat). Die Tagessummen
+  nach Art (Aufträge / Nacharbeit / Hilfsarbeit), Status (offen / fertig) und Zeitraum (heute / Woche / Monat). Die Tagessummen
   zählen dann nur die angezeigten Aufträge.
 - **Einstellungen**: Standard-Stückzahl, Arbeitszeit (Wochenstunden, Arbeitstage – pro Person),
   Nummernmuster, Merkmale, Team-Sync, CSV-Export pro Auftrag, JSON-Backup.

@@ -3,7 +3,7 @@ import { addDays, startOfDay } from 'date-fns';
 import { periodRange } from './stats';
 import type { Article, Entry, Job, Millis, Range } from './types';
 
-export type HistoryKind = 'all' | 'order' | 'rework';
+export type HistoryKind = 'all' | 'order' | 'rework' | 'support';
 export type HistoryStatus = 'all' | 'open' | 'done';
 export type HistoryPeriod = 'all' | 'today' | 'week' | 'month';
 

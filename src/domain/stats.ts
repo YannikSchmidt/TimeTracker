@@ -223,6 +223,8 @@ export interface Kpis {
   totalMs: Millis;
   /** davon Nacharbeit */
   reworkMs: Millis;
+  /** davon Hilfsarbeit (Unterstützung ohne eigenen Auftrag) */
+  supportMs: Millis;
   /** Anzahl Aufträge (ohne Nacharbeit) mit Zeit im Zeitraum */
   jobCount: number;
   activeDays: number;
@@ -241,6 +243,7 @@ export function computeKpis(entries: Segment[], range: Range, settings: Settings
   return {
     totalMs: total,
     reworkMs: clipped.filter((c) => c.entry.kind === 'rework').reduce((sum, c) => sum + (c.end - c.start), 0),
+    supportMs: clipped.filter((c) => c.entry.kind === 'support').reduce((sum, c) => sum + (c.end - c.start), 0),
     jobCount: new Set(clipped.filter((c) => c.entry.kind === 'order').map((c) => c.entry.jobId)).size,
     activeDays,
     avgPerActiveDayMs: activeDays > 0 ? total / activeDays : 0,

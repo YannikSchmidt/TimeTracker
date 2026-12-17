@@ -187,11 +187,19 @@ und wird als Personenzeit abgezogen (Bilanz = Soll − Ist − Nacharbeit).
   Auftrag zählt danach nur noch dich; zusammen zählt die Zeit je Person auf dem Auftrag, die Vorgabe wird anteilig
   verteilt.
 
+## Hilfsarbeit
+
+Für Arbeit, die weder ein eigener Auftrag noch Nacharbeit ist – z.B. Kollegen unterstützen, Lager, Aufräumen: Im
+*Timer*-Tab **Hilfsarbeit starten** (ein laufender Auftrag wird pausiert). Die Kachel ist lila; über die Kachel lässt
+sich „Wobei geholfen?“ eintragen. *Fertig* beendet sie ohne Abschluss-Bildschirm. Hilfsarbeit hat keine Vorgabe, zählt
+nicht als Auftrag und nicht in der Arbeitsbilanz; in der Statistik steht sie bei „Zeit an Aufträgen“ als
+„davon Hilfsarbeit“. Vergessene Hilfsarbeit: im *Verlauf* über **+** nachtragen und oben „Hilfsarbeit“ wählen.
+
 ## Verlauf durchsuchen und filtern
 
 Oben im *Verlauf* sucht das Suchfeld in Auftragsnummer, Artikelnummer, Benennung, Notiz und Nacharbeitsgrund
 (Nacharbeit wird auch über die Nummer ihres Auftrags gefunden). Der Knopf daneben öffnet die Filter **Art** (Aufträge /
-Nacharbeit), **Status** (offen / fertig) und **Zeitraum** (heute / Woche / Monat – zählt, wenn im Zeitraum am Auftrag
+Nacharbeit / Hilfsarbeit), **Status** (offen / fertig) und **Zeitraum** (heute / Woche / Monat – zählt, wenn im Zeitraum am Auftrag
 gearbeitet wurde). Die Zahl am Knopf zeigt, wie viele Filter aktiv sind; „Filter zurücksetzen“ zeigt wieder alles.
 
 ## Automatischer Stopp und Planer

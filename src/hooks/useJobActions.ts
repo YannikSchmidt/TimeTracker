@@ -61,8 +61,12 @@ export function useJobActions() {
         return;
       }
       await mutate((r) => r.jobs.finish(job.id));
+      // Hilfsarbeit braucht keinen Abschluss-Bildschirm (keine Vorgabe, keine Übergabe)
+      if (job.kind === 'support') return;
       router.push({ pathname: '/job/[id]', params: { id: job.id, done: '1' } });
     },
+    /** Startet sofort Hilfsarbeit (Unterstützung ohne eigenen Auftrag); ein laufender Timer wird pausiert. */
+    startSupport: () => mutate((r) => r.jobs.start({ kind: 'support' })),
     /** Startet sofort eine Nacharbeit zu diesem Auftrag (laufender Timer wird pausiert). */
     startRework: (job: Job) =>
       mutate((r) =>

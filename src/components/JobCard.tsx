@@ -58,9 +58,10 @@ export function JobCard({
   const t = jobTimes(job, entries, now);
   const running = job.status === 'running';
   const rework = job.kind === 'rework';
+  const support = job.kind === 'support';
   const anyRunning = running || reworks.some((r) => r.job.status === 'running');
-  const color = orderColor(job.orderNo) ?? p.muted;
-  const state = rework ? p.warning : running ? p.success : p.muted;
+  const color = support ? p.support : (orderColor(job.orderNo) ?? p.muted);
+  const state = rework ? p.warning : support ? p.support : running ? p.success : p.muted;
   const name = jobName(job, article);
   const step = job.kind === 'order' ? job.currentStep : null;
   const stepIndex = step ? steps.indexOf(step) : -1;
@@ -95,7 +96,7 @@ export function JobCard({
             <View style={[styles.pill, { backgroundColor: state + '22' }]}>
               <View style={[styles.dot, { backgroundColor: state }]} />
               <Text style={{ color: state, fontWeight: '700', fontSize: 12 }}>
-                {rework ? 'NACHARBEIT · ' : ''}
+                {rework ? 'NACHARBEIT · ' : support ? 'HILFSARBEIT · ' : ''}
                 {running ? 'LÄUFT' : 'PAUSIERT'}
               </Text>
             </View>
@@ -124,7 +125,7 @@ export function JobCard({
             <Text style={[styles.clock, { color: running ? p.text : p.muted }]}>{formatClock(t.workMs)}</Text>
             <Text style={{ color: p.muted, fontSize: 12 }}>
               Arbeitszeit · gesamt {formatDuration(t.totalMs)}
-              {personMs !== t.workMs ? ` · Personenzeit ${formatDuration(personMs)}` : ''}
+              {personMs > t.workMs ? ` · Personenzeit ${formatDuration(personMs)}` : ''}
               {cmp?.targetMs ? (
                 <Text style={{ color: cmp.actualMs > cmp.targetMs ? p.danger : p.success, fontWeight: '600' }}>
                   {`  ·  Vorgabe ${formatDuration(cmp.targetMs)}`}
@@ -252,7 +253,7 @@ export function JobCard({
           <ReworkRow key={r.job.id} sub={r} parentName={name} now={now} />
         ))}
 
-        {!rework && (
+        {job.kind === 'order' && (
           <Pressable accessibilityRole="button" accessibilityLabel={`Nacharbeit zu ${name} starten`} onPress={() => void actions.startRework(job)} style={styles.reworkLink}>
             <Ionicons name="construct-outline" size={16} color={p.warning} />
             <Text style={{ color: p.warning, fontWeight: '600' }}>Nacharbeit starten</Text>
